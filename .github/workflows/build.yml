@@ -1,0 +1,35 @@
+name: Build GTX-VRAM-Lite Executables
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build analyzer.exe
+        run: pyinstaller --onefile --name GTX-VRAM-Analyzer analyzer.py
+
+      - name: Build thermal_guard.exe
+        run: pyinstaller --onefile --name GTX-Thermal-Guard thermal_guard.py
+
+      - name: Upload Executables
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTX-VRAM-Lite-Windows
+          path: dist/*.exe
